@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .luxury-card {
+    @apply bg-white/80 dark:bg-gradient-to-br dark:from-[#1e1b4b]/90 dark:to-[#312e81]/70 backdrop-blur-xl border border-amber-400/20 relative overflow-hidden transition-all duration-300 shadow-lg dark:shadow-none;
+  }
+
+  .luxury-card:hover {
+    @apply border-amber-400/40;
+    box-shadow: 0 0 30px -10px rgba(251, 191, 36, 0.3);
+  }
+
+  .luxury-button {
+    @apply bg-gradient-to-br from-amber-500 to-amber-400 text-white shadow-lg shadow-amber-500/30 transition-all duration-300 ease-out;
+  }
+
+  .luxury-button:hover {
+    @apply to-amber-300 transform -translate-y-[2px] scale-[1.02] shadow-xl shadow-amber-500/50;
+  }
+
+  /* Input: Light=White bg, Dark=Slate bg */
+  .luxury-input {
+    @apply bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-amber-400/20 text-slate-900 dark:text-white transition-all duration-300 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl;
+  }
+
+  .luxury-title {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+/* Global Styles */
+body {
+  @apply bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-white font-sans overflow-hidden h-full transition-colors duration-300;
+}
+
+/* Dark Mode Background */
+.dark body {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+}
+
+/* Light Mode Background */
+body {
+  background: #f8fafc;
+  /* Slate-50 */
+}
+
+/* Animated Background Pattern (Only visible in Dark Mode usually, but let's make it gold in both?) */
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: grid-flow 20s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.4);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(251, 191, 36, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.4);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(251, 191, 36, 0.8);
+}
