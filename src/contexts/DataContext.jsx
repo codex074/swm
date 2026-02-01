@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from './AuthContext';
+import { getExchangeRate } from '../lib/exchangeRate';
 
 const DataContext = createContext();
 
@@ -28,9 +29,15 @@ export function DataProvider({ children }) {
     const [recurring, setRecurring] = useState([]);
     const [debts, setDebts] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [exchangeRate, setExchangeRate] = useState(33); // Default fallback
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        // Fetch Exchange Rate
+        getExchangeRate().then(rate => {
+            if (rate) setExchangeRate(rate);
+        });
+
         if (!currentUser) {
             setTransactions([]);
             setAccounts([]);
@@ -44,37 +51,52 @@ export function DataProvider({ children }) {
 
         const uid = currentUser.uid;
         const unsubscribers = [];
+        let initialLoadsCompleted = 0;
+        const totalCollections = 6;
+
+        const checkAllLoaded = () => {
+            initialLoadsCompleted++;
+            if (initialLoadsCompleted >= totalCollections) {
+                setLoading(false);
+            }
+        };
 
         // 1. Transactions
         const qTx = query(collection(db, "users", uid, "transactions"), orderBy("date", "desc"));
         unsubscribers.push(onSnapshot(qTx, (snap) => {
             setTransactions(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+            checkAllLoaded();
         }));
 
         // 2. Accounts
         unsubscribers.push(onSnapshot(collection(db, "users", uid, "accounts"), (snap) => {
             setAccounts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+            checkAllLoaded();
         }));
 
         // 3. Investments
         unsubscribers.push(onSnapshot(collection(db, "users", uid, "investments"), (snap) => {
             setInvestments(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+            checkAllLoaded();
         }));
 
         // 4. Recurring
         unsubscribers.push(onSnapshot(collection(db, "users", uid, "recurring"), (snap) => {
             setRecurring(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+            checkAllLoaded();
         }));
 
         // 5. Debts
         unsubscribers.push(onSnapshot(collection(db, "users", uid, "debts"), (snap) => {
             setDebts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+            checkAllLoaded();
         }));
 
         // 6. Categories
         unsubscribers.push(onSnapshot(collection(db, "users", uid, "categories"), (snap) => {
             const cats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
             setCategories(cats);
+            checkAllLoaded();
 
             if (snap.empty) {
                 const batch = writeBatch(db);
@@ -101,8 +123,6 @@ export function DataProvider({ children }) {
                 batch.commit().catch(e => console.error("Seeding failed", e));
             }
         }));
-
-        setLoading(false);
 
         return () => {
             unsubscribers.forEach(unsub => unsub());
@@ -132,6 +152,7 @@ export function DataProvider({ children }) {
         recurring,
         debts,
         categories,
+        exchangeRate, // Expose rate
         loading,
         addData,
         updateData,

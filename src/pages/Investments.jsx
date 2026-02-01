@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useData } from '../contexts/DataContext';
 import { useToast } from '../contexts/ToastContext';
 import { formatMoney } from '../lib/utils';
@@ -45,15 +45,7 @@ function InvestForm({ onClose, initialData = null }) {
         }
     }, [initialData]);
 
-    useEffect(() => {
-        if (formData.currency !== 'THB' && (!formData.exchangeRate || formData.exchangeRate === '1')) {
-            handleFetchRate();
-        } else if (formData.currency === 'THB') {
-            setFormData(prev => ({ ...prev, exchangeRate: '1' }));
-        }
-    }, [formData.currency]);
-
-    const handleFetchRate = async () => {
+    const handleFetchRate = useCallback(async () => {
         if (formData.currency === 'THB') return;
         setFetchingRate(true);
         const rate = await getExchangeRate(formData.currency, 'THB');
@@ -63,7 +55,15 @@ function InvestForm({ onClose, initialData = null }) {
         } else {
             addToast('error', 'Error', 'ไม่สามารถดึงอัตราแลกเปลี่ยนได้ กรุณากรอกเอง');
         }
-    };
+    }, [formData.currency, addToast]);
+
+    useEffect(() => {
+        if (formData.currency !== 'THB' && (!formData.exchangeRate || formData.exchangeRate === '1')) {
+            handleFetchRate();
+        } else if (formData.currency === 'THB') {
+            setFormData(prev => ({ ...prev, exchangeRate: '1' }));
+        }
+    }, [formData.currency, formData.exchangeRate, handleFetchRate]);
 
     const handleFileChange = async (e) => {
         const file = e.target.files[0];
@@ -125,7 +125,7 @@ function InvestForm({ onClose, initialData = null }) {
                 </div>
                 <div className="w-20">
                     <label className="block text-xs text-slate-400 mb-2">Icon</label>
-                    <div className="relative group w-full h-[50px] rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center overflow-hidden cursor-pointer">
+                    <div className="relative group w-full h-[50px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden cursor-pointer">
                         {formData.iconUrl ? (
                             <img src={formData.iconUrl} alt="Icon" className="w-full h-full object-cover" />
                         ) : (
@@ -148,7 +148,7 @@ function InvestForm({ onClose, initialData = null }) {
                 <div>
                     <label className="block text-xs text-slate-400 mb-2">ประเภท</label>
                     <select
-                        className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                        className="luxury-input w-full rounded-xl py-3 px-4"
                         value={formData.type}
                         onChange={e => setFormData({ ...formData, type: e.target.value })}
                     >
@@ -162,7 +162,7 @@ function InvestForm({ onClose, initialData = null }) {
                 <div>
                     <label className="block text-xs text-slate-400 mb-2">สกุลเงิน</label>
                     <select
-                        className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                        className="luxury-input w-full rounded-xl py-3 px-4"
                         value={formData.currency}
                         onChange={e => setFormData({ ...formData, currency: e.target.value })}
                     >
@@ -287,7 +287,7 @@ export default function Investments() {
             <header>
                 <div className="flex justify-between items-start">
                     <h2 className="text-3xl font-bold text-blue-600 dark:text-blue-400">พอร์ตการลงทุน</h2>
-                    <button onClick={openAdd} className="bg-blue-600 hover:bg-blue-500 text-white p-3 rounded-xl shadow-lg transition-all"><Plus /></button>
+                    <button onClick={openAdd} className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-3 rounded-xl shadow-lg transition-all flex items-center gap-2"><Plus size={18} /> เพิ่มสินทรัพย์</button>
                 </div>
                 <div className="flex gap-8 mt-6">
                     <div>
@@ -301,7 +301,7 @@ export default function Investments() {
                         </p>
                     </div>
                 </div>
-            </header>
+            </header >
 
             <div className="grid gap-4">
                 {investments.length > 0 ? investments.map(inv => {
@@ -382,6 +382,6 @@ export default function Investments() {
             <Modal isOpen={isTradeOpen} onClose={() => setTradeOpen(false)} title="ทำรายการซื้อ/ขาย">
                 <TradeForm investment={editingInv} type={tradeType} onClose={() => setTradeOpen(false)} />
             </Modal>
-        </div>
+        </div >
     );
 }

@@ -9,10 +9,19 @@ export function Sidebar({ isOpen, onClose }) {
     const { currentUser, logout } = useAuth();
     const { accounts, transactions } = useData();
 
-    const totalAssets = accounts.reduce((sum, acc) => {
+    // Calculate Liquid Assets (Cash + Bank), filtering hidden accounts
+    const liquidAssets = accounts.reduce((sum, acc) => {
+        if (acc.isHidden || acc.type === 'credit') return sum; // Skip hidden and liabilities
+
         const accTxs = transactions.filter(t => t.accountId === acc.id);
         const net = accTxs.reduce((s, t) => s + (t.type === 'income' ? Number(t.amount) : -Number(t.amount)), 0);
-        return sum + Number(acc.balance) + net;
+        const bal = Number(acc.balance) + net;
+
+        // Convert to THB if needed (Sidebar usually shows base currency sum? Assuming THB for simplicity or using rate)
+        // Check if we have exchange rate logic here. 
+        // Sidebar doesn't have live exchange rate. Accounts page uses stored rate.
+        const rate = acc.exchangeRate || 1;
+        return sum + (bal * rate);
     }, 0);
 
     const navItems = [
@@ -81,8 +90,8 @@ export function Sidebar({ isOpen, onClose }) {
 
                 <div className="p-6 border-t border-slate-200 dark:border-white/5 space-y-4">
                     <div className="luxury-card rounded-xl p-4 border-amber-500/30">
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Net Worth</p>
-                        <p className="text-2xl font-bold luxury-title text-amber-600 dark:text-amber-400">{formatMoney(totalAssets)}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Liquid Assets</p>
+                        <p className="text-2xl font-bold luxury-title text-amber-600 dark:text-amber-400">{formatMoney(liquidAssets)}</p>
                     </div>
                     <button
                         onClick={logout}

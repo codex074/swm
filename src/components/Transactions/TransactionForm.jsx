@@ -10,6 +10,7 @@ export function TransactionForm({ onClose, initialData = null, type = 'income' }
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         amount: '',
+        currency: 'THB', // Default currency
         category: '',
         accountId: '',
         description: '',
@@ -22,7 +23,8 @@ export function TransactionForm({ onClose, initialData = null, type = 'income' }
         } else {
             // Set default account
             if (accounts.length > 0) {
-                setFormData(prev => ({ ...prev, accountId: accounts[0].id }));
+                const defaultAcc = accounts[0];
+                setFormData(prev => ({ ...prev, accountId: defaultAcc.id, currency: defaultAcc.currency || 'THB' }));
             }
         }
     }, [initialData, accounts]);
@@ -34,7 +36,8 @@ export function TransactionForm({ onClose, initialData = null, type = 'income' }
             const data = {
                 ...formData,
                 type: initialData ? initialData.type : type,
-                amount: Number(formData.amount)
+                amount: Number(formData.amount),
+                currency: formData.currency || 'THB'
             };
 
             if (initialData) {
@@ -60,18 +63,30 @@ export function TransactionForm({ onClose, initialData = null, type = 'income' }
         <form onSubmit={handleSubmit} className="space-y-5">
             <div>
                 <label className="block text-xs font-bold text-amber-400 uppercase tracking-wide mb-2">จำนวนเงิน</label>
-                <div className="relative group">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-serif text-xl">฿</span>
-                    <LuxuryInput
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        required
-                        className="pl-10 pr-4 text-2xl font-bold bg-slate-900/50"
-                        placeholder="0.00"
-                        value={formData.amount}
-                        onChange={e => setFormData({ ...formData, amount: e.target.value })}
-                    />
+                <div className="flex gap-2">
+                    <select
+                        className="luxury-input w-24 rounded-xl py-3 px-2 appearance-none cursor-pointer text-center font-bold"
+                        value={formData.currency}
+                        onChange={e => setFormData({ ...formData, currency: e.target.value })}
+                    >
+                        <option value="THB">THB</option>
+                        <option value="USD">USD</option>
+                    </select>
+                    <div className="relative group flex-1">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-serif text-xl">
+                            {formData.currency === 'USD' ? '$' : '฿'}
+                        </span>
+                        <LuxuryInput
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            required
+                            className="pl-10 pr-4 text-2xl font-bold bg-slate-900/50 w-full"
+                            placeholder="0.00"
+                            value={formData.amount}
+                            onChange={e => setFormData({ ...formData, amount: e.target.value })}
+                        />
+                    </div>
                 </div>
             </div>
 
@@ -80,7 +95,7 @@ export function TransactionForm({ onClose, initialData = null, type = 'income' }
                     <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">หมวดหมู่</label>
                     <select
                         required
-                        className="luxury-input w-full rounded-xl py-3 px-4 appearance-none bg-slate-800 cursor-pointer"
+                        className="luxury-input w-full rounded-xl py-3 px-4 appearance-none cursor-pointer"
                         value={formData.category}
                         onChange={e => setFormData({ ...formData, category: e.target.value })}
                     >
@@ -94,9 +109,17 @@ export function TransactionForm({ onClose, initialData = null, type = 'income' }
                     <label className="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">บัญชี</label>
                     <select
                         required
-                        className="luxury-input w-full rounded-xl py-3 px-4 appearance-none bg-slate-800 cursor-pointer"
+                        className="luxury-input w-full rounded-xl py-3 px-4 appearance-none cursor-pointer"
                         value={formData.accountId}
-                        onChange={e => setFormData({ ...formData, accountId: e.target.value })}
+                        onChange={e => {
+                            const accId = e.target.value;
+                            const acc = accounts.find(a => a.id === accId);
+                            setFormData({
+                                ...formData,
+                                accountId: accId,
+                                currency: acc ? (acc.currency || 'THB') : 'THB'
+                            });
+                        }}
                     >
                         {accounts.map(acc => (
                             <option key={acc.id} value={acc.id}>{acc.name}</option>

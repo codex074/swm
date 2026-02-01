@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Sidebar } from './Sidebar';
-import { Menu, Plus } from 'lucide-react';
+import { Menu, Plus, ArrowRightLeft } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { TransactionForm } from '../Transactions/TransactionForm';
+import { TransferForm } from '../Accounts/TransferForm';
 
 export default function AppLayout({ children }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -10,6 +11,7 @@ export default function AppLayout({ children }) {
     // Modal State
     const [isTypeModalOpen, setTypeModalOpen] = useState(false);
     const [isFormModalOpen, setFormModalOpen] = useState(false);
+    const [isTransferModalOpen, setTransferModalOpen] = useState(false);
     const [formType, setFormType] = useState('income'); // income | expense
 
     const handleTypeSelect = (type) => {
@@ -50,25 +52,37 @@ export default function AppLayout({ children }) {
                 title="เลือกประเภท"
                 className="max-w-sm"
             >
-                <div className="grid gap-4">
+                <div className="grid gap-3">
                     <button
                         onClick={() => handleTypeSelect('income')}
-                        className="group relative overflow-hidden bg-gradient-to-br from-emerald-600 to-emerald-800 p-6 rounded-2xl flex items-center gap-4 hover:shadow-lg hover:shadow-emerald-500/20 transition-all text-white"
+                        className="group relative overflow-hidden bg-gradient-to-br from-emerald-600 to-emerald-800 p-4 rounded-xl flex items-center gap-3 hover:shadow-lg hover:shadow-emerald-500/20 transition-all text-white"
                     >
-                        <div className="bg-white/20 p-3 rounded-full text-2xl">💵</div>
+                        <div className="bg-white/20 p-2.5 rounded-full text-xl">💵</div>
                         <div className="text-left">
-                            <div className="font-bold text-lg">รายรับ</div>
+                            <div className="font-bold">รายรับ</div>
                             <div className="text-emerald-200 text-xs">เงินเดือน, โบนัส</div>
                         </div>
                     </button>
                     <button
                         onClick={() => handleTypeSelect('expense')}
-                        className="group relative overflow-hidden bg-gradient-to-br from-rose-600 to-rose-800 p-6 rounded-2xl flex items-center gap-4 hover:shadow-lg hover:shadow-rose-500/20 transition-all text-white"
+                        className="group relative overflow-hidden bg-gradient-to-br from-rose-600 to-rose-800 p-4 rounded-xl flex items-center gap-3 hover:shadow-lg hover:shadow-rose-500/20 transition-all text-white"
                     >
-                        <div className="bg-white/20 p-3 rounded-full text-2xl">💸</div>
+                        <div className="bg-white/20 p-2.5 rounded-full text-xl">💸</div>
                         <div className="text-left">
-                            <div className="font-bold text-lg">รายจ่าย</div>
+                            <div className="font-bold">รายจ่าย</div>
                             <div className="text-rose-200 text-xs">อาหาร, เดินทาง</div>
+                        </div>
+                    </button>
+                    <button
+                        onClick={() => { setTypeModalOpen(false); setTransferModalOpen(true); }}
+                        className="group relative overflow-hidden bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-xl flex items-center gap-3 hover:shadow-lg hover:shadow-blue-500/20 transition-all text-white"
+                    >
+                        <div className="bg-white/20 p-2.5 rounded-full">
+                            <ArrowRightLeft size={20} />
+                        </div>
+                        <div className="text-left">
+                            <div className="font-bold">โอนเงิน</div>
+                            <div className="text-blue-200 text-xs">ระหว่างบัญชี</div>
                         </div>
                     </button>
                 </div>
@@ -84,6 +98,15 @@ export default function AppLayout({ children }) {
                     type={formType}
                     onClose={() => setFormModalOpen(false)}
                 />
+            </Modal>
+
+            {/* 3. Transfer Modal */}
+            <Modal
+                isOpen={isTransferModalOpen}
+                onClose={() => setTransferModalOpen(false)}
+                title="โอนเงินระหว่างบัญชี"
+            >
+                <TransferForm onClose={() => setTransferModalOpen(false)} />
             </Modal>
 
         </div>

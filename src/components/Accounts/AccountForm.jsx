@@ -37,7 +37,8 @@ export function AccountForm({ onClose, initialData = null }) {
             setFormData({
                 ...initialData,
                 exchangeRate: initialData.exchangeRate || (initialData.currency === 'THB' ? '1' : ''),
-                iconUrl: initialData.iconUrl || ''
+                iconUrl: initialData.iconUrl || '',
+                isHidden: initialData.isHidden || false
             });
             if (initialData.type) setType(initialData.type);
         }
@@ -104,7 +105,8 @@ export function AccountForm({ onClose, initialData = null }) {
                 creditLimit: formData.creditLimit ? Number(formData.creditLimit) : null,
                 billingDate: formData.billingDate ? Number(formData.billingDate) : null,
                 exchangeRate: Number(formData.exchangeRate) || 1,
-                iconUrl: formData.iconUrl
+                iconUrl: formData.iconUrl,
+                isHidden: formData.isHidden || false
             };
 
             if (initialData) {
@@ -140,7 +142,7 @@ export function AccountForm({ onClose, initialData = null }) {
                         onClick={() => setType(t.id)}
                         className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all ${type === t.id
                             ? 'bg-amber-500/20 border-amber-500 text-amber-400'
-                            : 'bg-slate-800 border-white/5 text-slate-400 hover:bg-slate-700'
+                            : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                             }`}
                     >
                         <t.icon size={24} className="mb-1" />
@@ -163,7 +165,7 @@ export function AccountForm({ onClose, initialData = null }) {
 
                 <div className="w-20">
                     <label className="block text-xs text-slate-400 mb-2">Icon</label>
-                    <div className="relative group w-full h-[50px] rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center overflow-hidden cursor-pointer">
+                    <div className="relative group w-full h-[50px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden cursor-pointer">
                         {formData.iconUrl ? (
                             <img src={formData.iconUrl} alt="Icon" className="w-full h-full object-cover" />
                         ) : (
@@ -186,7 +188,7 @@ export function AccountForm({ onClose, initialData = null }) {
                 <div>
                     <label className="block text-xs text-slate-400 mb-2">สกุลเงิน</label>
                     <select
-                        className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                        className="luxury-input w-full rounded-xl py-3 px-4"
                         value={formData.currency}
                         onChange={e => setFormData({ ...formData, currency: e.target.value })}
                     >
@@ -276,9 +278,17 @@ export function AccountForm({ onClose, initialData = null }) {
                 <div className="flex gap-2 justify-between">
                     <input
                         type="color"
-                        className="h-10 w-full rounded cursor-pointer bg-transparent border border-white/20"
+                        className="h-10 w-12 rounded cursor-pointer bg-transparent border border-white/20 p-1"
                         value={formData.color}
                         onChange={e => setFormData({ ...formData, color: e.target.value })}
+                    />
+                    <LuxuryInput
+                        type="text"
+                        className="flex-1"
+                        placeholder="#RRGGBB"
+                        value={formData.color}
+                        onChange={e => setFormData({ ...formData, color: e.target.value })}
+                        maxLength={7}
                     />
                 </div>
             </div>

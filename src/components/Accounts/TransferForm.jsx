@@ -137,7 +137,7 @@ export function TransferForm({ onClose }) {
                 <div className="flex-1">
                     <label className="block text-xs text-slate-400 mb-2">จากบัญชี</label>
                     <select
-                        className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                        className="luxury-input w-full rounded-xl py-3 px-4"
                         value={formData.sourceId}
                         onChange={e => setFormData({ ...formData, sourceId: e.target.value })}
                     >
@@ -151,7 +151,7 @@ export function TransferForm({ onClose }) {
                 <div className="flex-1">
                     <label className="block text-xs text-slate-400 mb-2">ไปบัญชี</label>
                     <select
-                        className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                        className="luxury-input w-full rounded-xl py-3 px-4"
                         value={formData.destId}
                         onChange={e => setFormData({ ...formData, destId: e.target.value })}
                     >

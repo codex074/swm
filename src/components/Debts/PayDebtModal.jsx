@@ -74,7 +74,7 @@ export function PayDebtModal({ isOpen, onClose, debt }) {
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={`ชำระหนี้: ${debt?.title}`}>
             <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="p-4 bg-slate-800/50 rounded-xl mb-4 border border-slate-700/50">
+                <div className="p-4 bg-slate-100 dark:bg-slate-800/50 rounded-xl mb-4 border border-slate-200 dark:border-slate-700/50">
                     <div className="flex justify-between items-center mb-2">
                         <span className="text-slate-400">ยอดหนี้คงเหลือ</span>
                         <span className="text-xl font-bold text-rose-400">
@@ -96,7 +96,7 @@ export function PayDebtModal({ isOpen, onClose, debt }) {
                 <div>
                     <label className="block text-xs text-slate-400 mb-2">ตัดจากบัญชี</label>
                     <select
-                        className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                        className="luxury-input w-full rounded-xl py-3 px-4"
                         value={formData.accountId}
                         onChange={e => setFormData({ ...formData, accountId: e.target.value })}
                     >

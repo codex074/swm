@@ -34,10 +34,10 @@ export function AccountHistoryModal({ isOpen, onClose, account }) {
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={account?.name || 'Account History'}>
-            <div className="mb-6 bg-slate-800/50 p-4 rounded-xl flex justify-between items-center border border-slate-700/50">
+            <div className="mb-6 bg-slate-100 dark:bg-slate-800/50 p-4 rounded-xl flex justify-between items-center border border-slate-200 dark:border-slate-700/50">
                 <span className="text-slate-400">ยอดเงินปัจจุบัน</span>
                 <span className={`text-xl font-bold ${currentBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {formatMoney(currentBalance)}
+                    {formatMoney(currentBalance, account?.currency)}
                 </span>
             </div>
 

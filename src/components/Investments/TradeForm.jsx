@@ -131,7 +131,7 @@ export function TradeForm({ investment, type = 'buy', onClose }) {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="flex items-center justify-between p-4 bg-slate-800/50 rounded-xl border border-white/10">
+            <div className="flex items-center justify-between p-4 bg-slate-100 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-white/10">
                 <div>
                     <p className="text-xs text-slate-400">สินทรัพย์</p>
                     <p className="text-lg font-bold text-white">{investment.name}</p>
@@ -179,8 +179,8 @@ export function TradeForm({ investment, type = 'buy', onClose }) {
                             type="button"
                             onClick={() => setFormData({ ...formData, accountId: acc.id })}
                             className={`flex items-center justify-between p-3 rounded-xl border transition-all ${formData.accountId === acc.id
-                                    ? 'bg-blue-500/20 border-blue-500 text-white'
-                                    : 'bg-slate-800 border-white/5 text-slate-400 hover:bg-slate-700'
+                                ? 'bg-blue-500/20 border-blue-500 text-white'
+                                : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                 }`}
                         >
                             <div className="flex items-center gap-3">
@@ -196,7 +196,7 @@ export function TradeForm({ investment, type = 'buy', onClose }) {
             </div>
 
             {isCrossCurrency && (
-                <div className="p-4 bg-slate-800 rounded-xl border border-white/10">
+                <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-white/10">
                     <div className="flex items-center mb-2 gap-2 text-amber-400">
                         <ArrowLeftRight size={16} />
                         <span className="text-xs font-bold">อัตราแลกเปลี่ยน</span>

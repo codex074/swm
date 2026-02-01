@@ -13,13 +13,14 @@ import withReactContent from 'sweetalert2-react-content';
 const MySwal = withReactContent(Swal);
 
 function RecurringForm({ onClose }) {
-    const { addData, categories } = useData();
+    const { addData, categories, accounts } = useData();
     const { addToast } = useToast();
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         title: '',
         amount: '',
         categoryId: '',
+        accountId: '', // บัญชีที่จะใช้เมื่อทำรายการ
         frequency: 'monthly', // weekly, monthly, yearly
         dayOfWeek: '1', // 1=Mon, 7=Sun
         dayOfMonth: '1',
@@ -45,7 +46,8 @@ function RecurringForm({ onClose }) {
                 monthOfYear: formData.frequency === 'yearly' ? Number(formData.monthOfYear) : null,
                 isIndefinite: formData.isIndefinite,
                 endDate: formData.isIndefinite ? null : formData.endDate,
-                categoryId: formData.categoryId || null
+                categoryId: formData.categoryId || null,
+                accountId: formData.accountId || null
             });
 
             addToast('success', 'Success', 'เพิ่มรายการประจำแล้ว');
@@ -59,6 +61,32 @@ function RecurringForm({ onClose }) {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Type Selector - Two Buttons */}
+            <div className="grid grid-cols-2 gap-2">
+                <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, type: 'income', categoryId: '' })}
+                    className={`p-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 ${formData.type === 'income'
+                        ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                >
+                    <span>💵</span>
+                    <span>รายรับ</span>
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, type: 'expense', categoryId: '' })}
+                    className={`p-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 ${formData.type === 'expense'
+                        ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/30'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                >
+                    <span>💸</span>
+                    <span>รายจ่าย</span>
+                </button>
+            </div>
+
             <div>
                 <label className="block text-xs text-slate-400 mb-2">ชื่อรายการ</label>
                 <LuxuryInput required value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} placeholder="เช่น Netflix, ค่าเช่า" />
@@ -71,7 +99,7 @@ function RecurringForm({ onClose }) {
             <div>
                 <label className="block text-xs text-slate-400 mb-2">หมวดหมู่ (สำหรับสร้างรายการ)</label>
                 <select
-                    className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                    className="luxury-input w-full rounded-xl py-3 px-4"
                     value={formData.categoryId}
                     onChange={e => setFormData({ ...formData, categoryId: e.target.value })}
                 >
@@ -83,9 +111,23 @@ function RecurringForm({ onClose }) {
             </div>
 
             <div>
+                <label className="block text-xs text-slate-400 mb-2">บัญชีที่จะใช้ทำรายการ</label>
+                <select
+                    className="luxury-input w-full rounded-xl py-3 px-4"
+                    value={formData.accountId}
+                    onChange={e => setFormData({ ...formData, accountId: e.target.value })}
+                >
+                    <option value="">เลือกบัญชี...</option>
+                    {accounts.map(acc => (
+                        <option key={acc.id} value={acc.id}>{acc.name} ({acc.currency || 'THB'})</option>
+                    ))}
+                </select>
+            </div>
+
+            <div>
                 <label className="block text-xs text-slate-400 mb-2">ความถี่ (Frequency)</label>
                 <select
-                    className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                    className="luxury-input w-full rounded-xl py-3 px-4"
                     value={formData.frequency}
                     onChange={e => setFormData({ ...formData, frequency: e.target.value })}
                 >
@@ -100,7 +142,7 @@ function RecurringForm({ onClose }) {
                     <div className="col-span-2">
                         <label className="block text-xs text-slate-400 mb-2">ทุกวัน</label>
                         <select
-                            className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                            className="luxury-input w-full rounded-xl py-3 px-4"
                             value={formData.dayOfWeek}
                             onChange={e => setFormData({ ...formData, dayOfWeek: e.target.value })}
                         >
@@ -131,7 +173,7 @@ function RecurringForm({ onClose }) {
                         <div>
                             <label className="block text-xs text-slate-400 mb-2">เดือน</label>
                             <select
-                                className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                                className="luxury-input w-full rounded-xl py-3 px-4"
                                 value={formData.monthOfYear}
                                 onChange={e => setFormData({ ...formData, monthOfYear: e.target.value })}
                             >
@@ -179,17 +221,6 @@ function RecurringForm({ onClose }) {
                 )}
             </div>
 
-            <div>
-                <label className="block text-xs text-slate-400 mb-2">ประเภท</label>
-                <select
-                    className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
-                    value={formData.type}
-                    onChange={e => setFormData({ ...formData, type: e.target.value })}
-                >
-                    <option value="expense">รายจ่าย</option>
-                    <option value="income">รายรับ</option>
-                </select>
-            </div>
             <LuxuryButton type="submit" className="w-full mt-4" disabled={loading}>{loading ? 'Saving...' : 'บันทึก'}</LuxuryButton>
         </form>
     );
@@ -208,13 +239,18 @@ function ProcessRecurringModal({ isOpen, onClose, item }) {
         if (accounts.length > 0 && !processData.accountId) {
             setProcessData(prev => ({ ...prev, accountId: accounts[0].id }));
         }
-    }, [accounts]);
+    }, [accounts, processData.accountId]);
 
     const handleProcess = async (e) => {
         e.preventDefault();
         setLoading(true);
         try {
             if (!processData.accountId) throw new Error("กรุณาเลือกบัญชี");
+
+            const selectedAccount = accounts.find(a => a.id === processData.accountId);
+            if (selectedAccount && selectedAccount.currency && selectedAccount.currency !== 'THB') {
+                throw new Error(`ไม่สามารถทำรายการได้: บัญชี ${selectedAccount.name} เป็นสกุลเงิน ${selectedAccount.currency} (รองรับเฉพาะ THB)`);
+            }
 
             await addData('transactions', {
                 title: item.title,
@@ -241,7 +277,7 @@ function ProcessRecurringModal({ isOpen, onClose, item }) {
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={`ทำรายการ: ${item?.title}`}>
             <form onSubmit={handleProcess} className="space-y-4">
-                <div className="p-4 bg-slate-800/50 rounded-xl mb-4 border border-slate-700/50">
+                <div className="p-4 bg-slate-100 dark:bg-slate-800/50 rounded-xl mb-4 border border-slate-200 dark:border-slate-700/50">
                     <div className="flex justify-between items-center mb-2">
                         <span className="text-slate-400">จำนวนเงิน</span>
                         <span className={`text-xl font-bold ${item?.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}`}>
@@ -262,12 +298,14 @@ function ProcessRecurringModal({ isOpen, onClose, item }) {
                 <div>
                     <label className="block text-xs text-slate-400 mb-2">ผ่านบัญชี</label>
                     <select
-                        className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                        className="luxury-input w-full rounded-xl py-3 px-4"
                         value={processData.accountId}
                         onChange={e => setProcessData({ ...processData, accountId: e.target.value })}
                     >
                         {accounts.map(acc => (
-                            <option key={acc.id} value={acc.id}>{acc.name}</option>
+                            <option key={acc.id} value={acc.id}>
+                                {acc.name} ({acc.currency || 'THB'})
+                            </option>
                         ))}
                     </select>
                 </div>
@@ -327,6 +365,61 @@ export default function Recurring() {
         return `ทุกวันที่ ${r.dayOfMonth || r.day}`; // fallback for old data
     };
 
+    const incomes = recurring.filter(r => r.type === 'income');
+    const expenses = recurring.filter(r => r.type === 'expense');
+
+    const totalIncome = incomes.reduce((sum, r) => sum + Number(r.amount), 0);
+    const totalExpense = expenses.reduce((sum, r) => sum + Number(r.amount), 0);
+
+    const RecurringList = ({ items, title, colorClass, emptyMessage }) => (
+        <div className="space-y-4">
+            <div className="flex justify-between items-center bg-slate-100 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                <h3 className={`font-bold ${colorClass}`}>{title}</h3>
+                <span className={`text-xl font-bold ${colorClass}`}>
+                    {formatMoney(items.reduce((sum, r) => sum + Number(r.amount), 0))} / เดือน(ประมาณ)
+                </span>
+            </div>
+
+            {items.length > 0 ? items.map(r => (
+                <LuxuryCard key={r.id} className="p-4 flex justify-between items-center border-slate-700 hover:border-slate-600">
+                    <div className="flex items-center gap-4">
+                        <div className={`text-2xl p-3 bg-slate-100 dark:bg-slate-800 rounded-xl ${colorClass}`}>
+                            {r.frequency === 'weekly' ? <Clock /> : r.frequency === 'yearly' ? <Calendar /> : <Repeat />}
+                        </div>
+                        <div>
+                            <p className="font-bold text-slate-900 dark:text-white">{r.title}</p>
+                            <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1">
+                                <p>{getFrequencyText(r)}</p>
+                                {!r.isIndefinite && r.endDate && (
+                                    <p className="text-amber-500 flex items-center gap-1">
+                                        <AlertCircle size={10} /> สิ้นสุด: {r.endDate}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <div className="text-right">
+                            <p className={`font-bold ${colorClass}`}>{formatMoney(r.amount)}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => setProcessItem(r)}
+                                className={`p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors ${colorClass}`}
+                                title="ทำรายการนี้"
+                            >
+                                <Play size={18} />
+                            </button>
+                            <button onClick={() => handleDelete(r.id)} className="text-slate-500 hover:text-rose-400 bg-slate-200 dark:bg-slate-800/50 p-2 rounded-lg">
+                                <Trash2 size={18} />
+                            </button>
+                        </div>
+                    </div>
+                </LuxuryCard>
+            )) : <div className="text-center py-10 text-slate-500 bg-slate-100 dark:bg-slate-900/20 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">{emptyMessage}</div>}
+        </div>
+    );
+
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
             <header className="flex justify-between items-center">
@@ -334,47 +427,26 @@ export default function Recurring() {
                     <h2 className="text-3xl font-bold text-purple-600 dark:text-purple-400">รายการประจำ</h2>
                     <p className="text-slate-500 dark:text-slate-400">จัดการบิลและรายรับที่เข้ามาทุกเดือน</p>
                 </div>
-                <button onClick={() => setModalOpen(true)} className="bg-purple-600 hover:bg-purple-500 text-white p-3 rounded-xl shadow-lg transition-all"><Plus /></button>
+                <button onClick={() => setModalOpen(true)} className="bg-purple-600 hover:bg-purple-500 text-white px-4 py-3 rounded-xl shadow-lg transition-all flex items-center gap-2"><Plus size={18} /> เพิ่มรายการประจำ</button>
             </header>
 
-            <div className="grid gap-4">
-                {recurring.length > 0 ? recurring.map(r => (
-                    <LuxuryCard key={r.id} className="p-4 flex justify-between items-center border-purple-500/20 hover:border-purple-500/40">
-                        <div className="flex items-center gap-4">
-                            <div className="text-2xl p-3 bg-purple-500/10 rounded-xl text-purple-400">
-                                {r.frequency === 'weekly' ? <Clock /> : r.frequency === 'yearly' ? <Calendar /> : <Repeat />}
-                            </div>
-                            <div>
-                                <p className="font-bold text-slate-900 dark:text-white">{r.title}</p>
-                                <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1">
-                                    <p>{getFrequencyText(r)}</p>
-                                    {!r.isIndefinite && r.endDate && (
-                                        <p className="text-amber-500 flex items-center gap-1">
-                                            <AlertCircle size={10} /> สิ้นสุด: {r.endDate}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-4">
-                            <div className="text-right">
-                                <p className={r.type === 'income' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-rose-600 dark:text-rose-400 font-bold'}>{formatMoney(r.amount)}</p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={() => setProcessItem(r)}
-                                    className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 transition-colors"
-                                    title="ทำรายการนี้"
-                                >
-                                    <Play size={18} />
-                                </button>
-                                <button onClick={() => handleDelete(r.id)} className="text-slate-500 hover:text-rose-400 bg-slate-200 dark:bg-slate-800/50 p-2 rounded-lg">
-                                    <Trash2 size={18} />
-                                </button>
-                            </div>
-                        </div>
-                    </LuxuryCard>
-                )) : <div className="text-center py-10 opacity-50">ไม่มีรายการประจำ</div>}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <RecurringList
+                        items={incomes}
+                        title="รายรับประจำ"
+                        colorClass="text-emerald-500"
+                        emptyMessage="ไม่มีรายการรับประจำ"
+                    />
+                </div>
+                <div>
+                    <RecurringList
+                        items={expenses}
+                        title="รายจ่ายประจำ"
+                        colorClass="text-rose-500"
+                        emptyMessage="ไม่มีรายการจ่ายประจำ"
+                    />
+                </div>
             </div>
 
             <Modal isOpen={isModalOpen} onClose={() => setModalOpen(false)} title="เพิ่มรายการประจำ">

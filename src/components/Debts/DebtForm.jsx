@@ -11,6 +11,7 @@ export function DebtForm({ onClose }) {
     const [formData, setFormData] = useState({
         title: '',
         totalAmount: '',
+        currency: 'THB',
         remainingAmount: '', // Optional, defaults to totalAmount
         installment: '',
         interestRate: '',
@@ -53,13 +54,23 @@ export function DebtForm({ onClose }) {
             <div className="grid grid-cols-2 gap-4">
                 <div>
                     <label className="block text-xs text-slate-400 mb-2">ยอดหนี้ทั้งหมด</label>
-                    <LuxuryInput
-                        type="number"
-                        required
-                        value={formData.totalAmount}
-                        onChange={e => setFormData({ ...formData, totalAmount: e.target.value })}
-                        placeholder="0.00"
-                    />
+                    <div className="flex gap-2">
+                        <select
+                            className="bg-slate-800 text-white rounded px-2 py-1 text-xs"
+                            value={formData.currency}
+                            onChange={e => setFormData({ ...formData, currency: e.target.value })}
+                        >
+                            <option value="THB">THB</option>
+                            <option value="USD">USD</option>
+                        </select>
+                        <LuxuryInput
+                            type="number"
+                            required
+                            value={formData.totalAmount}
+                            onChange={e => setFormData({ ...formData, totalAmount: e.target.value })}
+                            placeholder="0.00"
+                        />
+                    </div>
                 </div>
                 <div>
                     <label className="block text-xs text-slate-400 mb-2">ยอดคงเหลือ (ถ้ามี)</label>

@@ -70,7 +70,7 @@ export default function Debts() {
                     onClick={() => setAddModalOpen(true)}
                     className="bg-amber-600 hover:bg-amber-500 text-white p-3 rounded-xl shadow-lg transition-all"
                 >
-                    <Plus />
+                    <span className="flex items-center gap-2"><Plus size={18} /> เพิ่มหนี้</span>
                 </button>
             </header>
 
@@ -107,11 +107,11 @@ export default function Debts() {
                             </div>
 
                             <div className="grid grid-cols-2 gap-2 text-sm">
-                                <div className="bg-slate-800/50 p-2 rounded-lg flex items-center gap-2">
+                                <div className="bg-slate-100 dark:bg-slate-800/50 p-2 rounded-lg flex items-center gap-2">
                                     <Calendar size={14} className="text-amber-500" />
                                     <span>{formatMoney(debt.installment)}/ด</span>
                                 </div>
-                                <div className="bg-slate-800/50 p-2 rounded-lg flex items-center gap-2">
+                                <div className="bg-slate-100 dark:bg-slate-800/50 p-2 rounded-lg flex items-center gap-2">
                                     <Percent size={14} className="text-blue-500" />
                                     <span>{debt.interestRate}%</span>
                                 </div>
@@ -119,7 +119,7 @@ export default function Debts() {
 
                             <LuxuryButton
                                 onClick={() => setPayDebtItem(debt)}
-                                className="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700"
+                                className="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-white"
                             >
                                 <span className="flex items-center justify-center gap-2">
                                     <PiggyBank size={18} /> ชำระหนี้

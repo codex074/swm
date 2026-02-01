@@ -1,5 +1,6 @@
-export function formatMoney(amount) {
-    return '฿' + Number(amount).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export function formatMoney(amount, currency = 'THB') {
+    const symbol = currency === 'USD' ? '$' : '฿';
+    return symbol + Number(amount).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export function formatDate(dateStr) {

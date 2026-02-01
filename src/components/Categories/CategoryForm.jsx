@@ -70,7 +70,7 @@ export function CategoryForm({ onClose, initialData = null }) {
                 <div>
                     <label className="block text-xs text-slate-400 mb-2">ประเภท</label>
                     <select
-                        className="luxury-input w-full rounded-xl py-3 px-4 bg-slate-800"
+                        className="luxury-input w-full rounded-xl py-3 px-4"
                         value={formData.type}
                         onChange={e => setFormData({ ...formData, type: e.target.value })}
                         required
@@ -83,7 +83,7 @@ export function CategoryForm({ onClose, initialData = null }) {
 
             <div>
                 <label className="block text-xs text-slate-400 mb-2">สี</label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 mb-2">
                     {colors.map(c => (
                         <button
                             key={c}
@@ -93,11 +93,21 @@ export function CategoryForm({ onClose, initialData = null }) {
                             style={{ backgroundColor: c }}
                         />
                     ))}
+                </div>
+                <div className="flex gap-2">
                     <input
                         type="color"
+                        className="h-10 w-12 rounded cursor-pointer bg-transparent border border-white/20 p-1"
                         value={formData.color}
                         onChange={e => setFormData({ ...formData, color: e.target.value })}
-                        className="w-8 h-8 rounded-full bg-transparent border-0 p-0 cursor-pointer"
+                    />
+                    <LuxuryInput
+                        type="text"
+                        className="flex-1"
+                        placeholder="#RRGGBB"
+                        value={formData.color}
+                        onChange={e => setFormData({ ...formData, color: e.target.value })}
+                        maxLength={7}
                     />
                 </div>
             </div>
@@ -110,7 +120,7 @@ export function CategoryForm({ onClose, initialData = null }) {
                             key={name}
                             type="button"
                             onClick={() => setFormData({ ...formData, icon: name })}
-                            className={`p-2 rounded-lg flex items-center justify-center transition-all ${formData.icon === name ? 'bg-amber-500 text-black' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
+                            className={`p-2 rounded-lg flex items-center justify-center transition-all ${formData.icon === name ? 'bg-amber-500 text-black' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
                         >
                             <Icon size={20} />
                         </button>

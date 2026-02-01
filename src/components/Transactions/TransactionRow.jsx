@@ -41,7 +41,7 @@ export function TransactionRow({ transaction, accounts, onEdit, onDelete }) {
             </div>
             <div className="text-right">
                 <p className={cn("font-bold", isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>
-                    {isIncome ? '+' : '-'}{formatMoney(amount)}
+                    {isIncome ? '+' : '-'}{formatMoney(amount, transaction.currency)}
                 </p>
                 <div className="flex gap-3 justify-end mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     {onEdit && <button onClick={() => onEdit(transaction)} className="text-xs text-amber-500 dark:text-amber-400 hover:underline">แก้ไข</button>}

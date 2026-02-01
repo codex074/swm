@@ -87,123 +87,165 @@ export default function Accounts() {
         }
     };
 
-    return (
-        <div className="space-y-8 animate-in fade-in duration-500">
-            <header className="mb-8 flex justify-between items-end">
-                <div>
-                    <h2 className="text-3xl font-bold text-amber-600 dark:text-amber-400">บัญชีทรัพย์สิน</h2>
-                    <p className="text-slate-500 dark:text-slate-400">ทรัพย์สินรวมสุทธิ (THB): <span className={totalAssets >= 0 ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-rose-600 dark:text-rose-400 font-bold"}>{formatMoney(totalAssets)}</span></p>
+    // Group accounts by type
+    const bankAccounts = accounts.filter(acc => acc.type === 'bank');
+    const creditAccounts = accounts.filter(acc => acc.type === 'credit');
+    const cashAccounts = accounts.filter(acc => acc.type !== 'bank' && acc.type !== 'credit');
+
+    // Compact Account Card Component
+    const AccountCard = ({ acc }) => {
+        const Icon = getIcon(acc.type);
+        const currentBal = calculateBalance(acc);
+        const isForeign = acc.currency && acc.currency !== 'THB';
+
+        return (
+            <div
+                className="relative group cursor-pointer bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3 hover:border-amber-500/50 hover:shadow-md transition-all"
+                onClick={() => {
+                    setSelectedHistoryAccount(acc);
+                    setIsHistoryOpen(true);
+                }}
+            >
+                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 z-10">
+                    <button
+                        onClick={(e) => { e.stopPropagation(); openEdit(acc); }}
+                        className="text-slate-400 hover:text-amber-500 p-1"
+                    >
+                        <Edit2 size={14} />
+                    </button>
+                    <button
+                        onClick={(e) => { e.stopPropagation(); handleDelete(acc.id); }}
+                        className="text-rose-400 hover:text-rose-300 p-1"
+                    >
+                        <Trash2 size={14} />
+                    </button>
                 </div>
-                <button
-                    onClick={() => setTransferOpen(true)}
-                    className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black px-4 py-2 rounded-xl font-bold transition-all shadow-lg hover:shadow-amber-500/20"
-                >
-                    <ArrowRightLeft size={20} />
-                    <span>โอนเงิน</span>
-                </button>
+
+                <div className="flex items-center gap-3">
+                    {acc.iconUrl ? (
+                        <img
+                            src={acc.iconUrl}
+                            alt={acc.name}
+                            className="w-10 h-10 rounded-lg object-contain bg-slate-100 dark:bg-slate-800"
+                        />
+                    ) : (
+                        <div
+                            className="w-10 h-10 rounded-lg flex items-center justify-center text-sm"
+                            style={{ backgroundColor: `${acc.color}20`, color: acc.color }}
+                        >
+                            <Icon size={20} />
+                        </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5">
+                            <h4 className="font-semibold text-sm text-slate-800 dark:text-white truncate">{acc.name}</h4>
+                            {acc.isHidden && <span className="text-[8px] bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1 py-0.5 rounded uppercase">Hidden</span>}
+                            {isForeign && <span className="text-[8px] bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 px-1 py-0.5 rounded">{acc.currency}</span>}
+                        </div>
+                        {acc.type === 'bank' && acc.accountNumber && (
+                            <p className="text-[10px] text-slate-400 font-mono">{acc.accountNumber}</p>
+                        )}
+                    </div>
+                    <div className="text-right">
+                        <p className={`font-bold text-sm ${currentBal < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                            {isForeign ? `${currentBal.toLocaleString()}` : formatMoney(currentBal)}
+                        </p>
+                        {isForeign && (
+                            <p className="text-[10px] text-slate-400">≈ {formatMoney(currentBal * (acc.exchangeRate || 1))}</p>
+                        )}
+                    </div>
+                </div>
+
+                {acc.type === 'credit' && acc.creditLimit && (
+                    <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                        <div className="flex justify-between text-[10px] text-slate-400 mb-1">
+                            <span>วงเงินคงเหลือ</span>
+                            <span>{Math.round(((Number(acc.creditLimit) + currentBal) / Number(acc.creditLimit)) * 100)}%</span>
+                        </div>
+                        <div className="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div
+                                className="h-full bg-emerald-500 rounded-full"
+                                style={{ width: `${Math.min(100, Math.max(0, ((Number(acc.creditLimit) + currentBal) / Number(acc.creditLimit)) * 100))}%` }}
+                            ></div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    // Section Component
+    const AccountSection = ({ title, icon: SectionIcon, accounts: sectionAccounts, color }) => (
+        <div className="mb-6">
+            <div className="flex items-center gap-2 mb-3">
+                <div className={`p-1.5 rounded-lg ${color}`}>
+                    <SectionIcon size={16} />
+                </div>
+                <h3 className="font-semibold text-slate-700 dark:text-slate-300">{title}</h3>
+                <span className="text-xs text-slate-400">({sectionAccounts.length})</span>
+            </div>
+            {sectionAccounts.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                    {sectionAccounts.map(acc => <AccountCard key={acc.id} acc={acc} />)}
+                </div>
+            ) : (
+                <div className="text-center py-4 text-slate-400 text-sm bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                    ไม่มีบัญชีในหมวดนี้
+                </div>
+            )}
+        </div>
+    );
+
+    return (
+        <div className="space-y-6 animate-in fade-in duration-500">
+            <header className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
+                <div>
+                    <h2 className="text-2xl font-bold text-amber-600 dark:text-amber-400">บัญชีทรัพย์สิน</h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                        ทรัพย์สินรวมสุทธิ: <span className={totalAssets >= 0 ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-rose-600 dark:text-rose-400 font-bold"}>{formatMoney(totalAssets)}</span>
+                    </p>
+                </div>
+                <div className="flex gap-2">
+                    <button
+                        onClick={() => setTransferOpen(true)}
+                        className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-3 py-2 rounded-lg text-sm font-medium transition-all"
+                    >
+                        <ArrowRightLeft size={16} />
+                        <span>โอนเงิน</span>
+                    </button>
+                    <button
+                        onClick={openAdd}
+                        className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black px-3 py-2 rounded-lg text-sm font-bold transition-all shadow-md hover:shadow-amber-500/20"
+                    >
+                        <Plus size={16} />
+                        <span>เพิ่มบัญชี</span>
+                    </button>
+                </div>
             </header>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {accounts.map(acc => {
-                    const Icon = getIcon(acc.type);
-                    const currentBal = calculateBalance(acc);
-                    const isForeign = acc.currency && acc.currency !== 'THB';
+            {/* Bank Accounts */}
+            <AccountSection
+                title="บัญชีธนาคาร"
+                icon={Landmark}
+                accounts={bankAccounts}
+                color="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
+            />
 
-                    return (
-                        <LuxuryCard
-                            key={acc.id}
-                            className="relative group cursor-pointer hover:border-amber-500/50 transition-all"
-                            onClick={() => {
-                                setSelectedHistoryAccount(acc);
-                                setIsHistoryOpen(true);
-                            }}
-                        >
-                            <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2 z-10">
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); openEdit(acc); }}
-                                    className="text-slate-400 hover:text-white p-1"
-                                >
-                                    <Edit2 size={16} />
-                                </button>
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); handleDelete(acc.id); }}
-                                    className="text-rose-400 hover:text-rose-200 p-1"
-                                >
-                                    <Trash2 size={16} />
-                                </button>
-                            </div>
+            {/* Credit Cards */}
+            <AccountSection
+                title="บัตรเครดิต"
+                icon={CreditCard}
+                accounts={creditAccounts}
+                color="bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
+            />
 
-                            <div className="flex items-start justify-between mb-4">
-                                {acc.iconUrl ? (
-                                    <img
-                                        src={acc.iconUrl}
-                                        alt={acc.name}
-                                        className="w-12 h-12 rounded-xl object-contain bg-slate-800"
-                                        style={{ boxShadow: `0 0 10px ${acc.color}40` }}
-                                    />
-                                ) : (
-                                    <div
-                                        className="w-12 h-12 rounded-xl flex items-center justify-center text-xl bg-opacity-20 backdrop-blur-sm"
-                                        style={{ backgroundColor: `${acc.color}20`, color: acc.color }}
-                                    >
-                                        <Icon size={24} />
-                                    </div>
-                                )}
-                                <div className="text-right">
-                                    {acc.type === 'bank' && acc.accountNumber && (
-                                        <p className="text-xs text-slate-500 font-mono tracking-wider">{acc.accountNumber}</p>
-                                    )}
-                                    {acc.type === 'credit' && (
-                                        <p className="text-xs text-slate-500">ตัดรอบวันที่ {acc.billingDate || '-'}</p>
-                                    )}
-                                    {isForeign && (
-                                        <p className="text-xs text-amber-500 font-bold mt-1">({acc.currency})</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <h3 className="font-bold text-lg text-slate-800 dark:text-white mb-1 truncate">{acc.name}</h3>
-                            <div className="flex flex-col">
-                                <p className={`text-2xl font-bold ${currentBal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`} style={{ color: currentBal >= 0 ? acc.color : undefined }}>
-                                    {isForeign ? `${currentBal.toLocaleString()} ${acc.currency}` : formatMoney(currentBal)}
-                                </p>
-                                {isForeign && (
-                                    <p className="text-xs text-slate-500">
-                                        ≈ {formatMoney(currentBal * (acc.exchangeRate || 1))}
-                                    </p>
-                                )}
-                            </div>
-
-                            {acc.type === 'credit' && acc.creditLimit && (
-                                <div className="mt-4 pt-4 border-t border-white/10">
-                                    <div className="flex justify-between text-xs text-slate-400 mb-1">
-                                        <span>วงเงินคงเหลือ</span>
-                                        <span>{Math.round(((Number(acc.creditLimit) + currentBal) / Number(acc.creditLimit)) * 100)}%</span>
-                                    </div>
-                                    <div className="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
-                                        <div
-                                            className="h-full bg-emerald-500 rounded-full"
-                                            style={{ width: `${Math.min(100, Math.max(0, ((Number(acc.creditLimit) + currentBal) / Number(acc.creditLimit)) * 100))}%` }}
-                                        ></div>
-                                    </div>
-                                    <p className="text-xs text-right mt-1 text-slate-500">
-                                        {Number(Number(acc.creditLimit) + currentBal).toLocaleString()} / {Number(acc.creditLimit).toLocaleString()} {acc.currency || 'THB'}
-                                    </p>
-                                </div>
-                            )}
-                        </LuxuryCard>
-                    );
-                })}
-
-                {/* Add Button */}
-                <button
-                    onClick={openAdd}
-                    className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-6 flex flex-col items-center justify-center text-slate-400 hover:border-amber-500 hover:text-amber-500 transition-all min-h-[180px]"
-                >
-                    <Plus size={40} className="mb-2" />
-                    <span>เพิ่มบัญชีใหม่</span>
-                </button>
-            </div>
+            {/* Cash & Others */}
+            <AccountSection
+                title="เงินสด / อื่นๆ"
+                icon={Banknote}
+                accounts={cashAccounts}
+                color="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400"
+            />
 
             <Modal
                 isOpen={isModalOpen}
